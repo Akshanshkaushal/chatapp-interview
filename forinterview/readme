@@ -1,0 +1,29 @@
+src/
+ ├── context/
+ │     └── ChatContext.jsx
+ │
+ ├── components/
+ │     ├── Sidebar.jsx
+ │     ├── ChatWindow.jsx
+ │     └── MessageInput.jsx
+ │
+ ├── App.jsx
+ │
+ └── main.jsx
+
+
+ DM chat
+Group chat
+Send message
+Select chat
+useReducer
+Context API
+
+
+User Action
+   ↓
+dispatch(action)
+   ↓
+Reducer updates state
+   ↓
+UI rerenders
