@@ -1,78 +1,30 @@
 import {
   createContext,
   useContext,
-  useReducer,
+  useState,
 } from "react";
 
 /* ---------------- INITIAL STATE ---------------- */
 
-const initialState = {
-  chats: [
-    {
-      id: 1,
-      name: "Frontend Group",
-      type: "group",
-      messages: [
-        { id: 101, sender: "them", text: "Hey team, are we ready for the review?" },
-        { id: 102, sender: "me", text: "Yes, I have the UI changes ready." },
-      ],
-    },
-    {
-      id: 2,
-      name: "Rahul",
-      type: "dm",
-      messages: [
-        { id: 201, sender: "them", text: "Can you share the final chat layout?" },
-      ],
-    },
-  ],
-
-  activeChatId: 1,
-
-  input: "",
-};
-
-/* ---------------- REDUCER ---------------- */
-
-function reducer(state, action) {
-
-  switch (action.type) {
-    case "SELECT_CHAT":
-      return {
-        ...state,
-        activeChatId: action.payload,
-      };
-
-    case "SET_INPUT":
-      return {
-        ...state,
-        input: action.payload,
-      };
-
-    case "SEND_MESSAGE":
-      return {
-        ...state,
-
-        chats: state.chats.map((chat) =>
-          chat.id === state.activeChatId
-            ? {
-                ...chat,
-
-                messages: [
-                  ...chat.messages,
-                  action.payload,
-                ],
-              }
-            : chat
-        ),
-
-        input: "",
-      };
-
-    default:
-      return state;
-  }
-}
+const initialChats = [
+  {
+    id: 1,
+    name: "Frontend Group",
+    type: "group",
+    messages: [
+      { id: 101, sender: "them", text: "Hey team, are we ready for the review?" },
+      { id: 102, sender: "me", text: "Yes, I have the UI changes ready." },
+    ],
+  },
+  {
+    id: 2,
+    name: "Rahul",
+    type: "dm",
+    messages: [
+      { id: 201, sender: "them", text: "Can you share the final chat layout?" },
+    ],
+  },
+];
 
 /* ---------------- CONTEXT ---------------- */
 
@@ -81,43 +33,53 @@ const ChatContext = createContext();
 /* ---------------- PROVIDER ---------------- */
 
 export function ChatProvider({ children }) {
-
-  const [state, dispatch] = useReducer(
-    reducer,
-    initialState
-  );
+  const [chats, setChats] = useState(initialChats);
+  const [activeChatId, setActiveChatId] = useState(1);
+  const [input, setInput] = useState("");
 
   /* ACTIVE CHAT */
-  const activeChat = state.chats.find(
-    (chat) =>
-      chat.id === state.activeChatId
+  const activeChat = chats.find(
+    (chat) => chat.id === activeChatId
   );
 
-  /* SEND MESSAGE */
-  function sendMessage() {
-    if (!state.input.trim()) return;
+  /* ACTIONS */
+  const selectChat = (id) => setActiveChatId(id);
+
+  const setInputValue = (value) => setInput(value);
+
+  const sendMessage = () => {
+    if (!input.trim()) return;
 
     const message = {
       id: Date.now(),
-      text: state.input,
+      text: input,
       sender: "me",
     };
 
-    dispatch({
-      type: "SEND_MESSAGE",
-      payload: message,
-    });
-  }
+    setChats(
+      chats.map((chat) =>
+        chat.id === activeChatId
+          ? {
+              ...chat,
+              messages: [...chat.messages, message],
+            }
+          : chat
+      )
+    );
+
+    setInput("");
+  };
 
   return (
     <ChatContext.Provider
       value={{
-        chats: state.chats,
+        chats,
         activeChat,
-        activeChatId: state.activeChatId,
-        input: state.input,
+        activeChatId,
+        input,
 
-        dispatch,
+        selectChat,
+        setInputValue,
         sendMessage,
       }}
     >

@@ -1,20 +1,20 @@
 import { useChat } from "../../context/ChatContext";
 
 export default function Sidebar() {
-  const { chats, activeChatId, dispatch } = useChat();
+  const { chats, activeChatId, selectChat } = useChat();
 
   return (
     <div className="space-y-4"> 
 
       <div className="space-y-3">
-      
+
         {chats.map((chat) => (
 
           <button
             key={chat.id}
             type="button"
 
-            onClick={() => dispatch({ type: "SELECT_CHAT", payload: chat.id })}
+            onClick={() => selectChat(chat.id)}
 
             className={`w-full rounded-3xl border px-4 py-3 text-left transition ${
               chat.id === activeChatId

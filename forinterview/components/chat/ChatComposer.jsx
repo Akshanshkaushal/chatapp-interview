@@ -1,7 +1,7 @@
 import { useChat } from "../../context/ChatContext";
 
 export default function ChatComposer() {
-  const { input, dispatch, sendMessage } = useChat();
+  const { input, setInputValue, sendMessage } = useChat();
 
   return (
     <div className="border-t border-slate-800 px-6 py-5">
@@ -10,7 +10,7 @@ export default function ChatComposer() {
           value={input}
           
           onChange={(e) =>
-            dispatch({ type: "SET_INPUT", payload: e.target.value })
+            setInputValue(e.target.value)
           }
 
           onKeyDown={(e) => e.key === "Enter" && sendMessage()}
